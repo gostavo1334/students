@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/student.dart';
-//import '../services/student_service.dart';
-import 'package:student_dash/services/student_service.dart';
+import '../services/student_service.dart';
 
 class StudentProvider extends ChangeNotifier {
   final StudentService _studentService = StudentService();
