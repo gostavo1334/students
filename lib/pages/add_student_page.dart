@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/student.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_textfield.dart';
+import 'package:provider/provider.dart';
+import '../providers/student_provider.dart';
+import '../config/supabase_config.dart'; // Adjust the path as needed
 
 class AddStudentPage extends StatefulWidget {
   const AddStudentPage({super.key});
@@ -40,7 +43,7 @@ class _AddStudentPageState extends State<AddStudentPage> {
     super.dispose();
   }
 
-  void saveStudent() {
+  void saveStudent() async {
     if (_formKey.currentState!.validate()) {
       final student = Student(
         name: nameController.text.trim(),
@@ -51,15 +54,40 @@ class _AddStudentPageState extends State<AddStudentPage> {
         image: imageController.text.trim(),
       );
 
-      // TODO:
-      // Provider.of<StudentProvider>(context, listen: false)
-      //     .addStudent(student);
+      try {
+        // Get the Supabase client
+        final supabase = SupabaseConfig.client;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Student added successfully!")),
-      );
+        // Insert the student into the 'students' table
+        final response = await supabase
+            .from('students') // Replace 'students' with your table name
+            .insert({
+              'name': student.name,
+              'major': student.major,
+              'gpa': student.gpa,
+              'email': student.email,
+              'phone': student.phone,
+              'image': student.image,
+            })
+            .select(); // Optional: Returns the inserted row(s)
 
-      Navigator.pop(context, student);
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Student added successfully!")),
+        );
+
+        // Optional: Print the inserted data for debugging
+        debugPrint('Inserted student: ${response[0]}');
+
+        // Navigate back
+        Navigator.pop(context, student);
+      } catch (e) {
+        // Show error message
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Failed to add student: $e")));
+        debugPrint('Error adding student: $e');
+      }
     }
   }
 

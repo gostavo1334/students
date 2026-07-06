@@ -1,9 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/student.dart';
-import '../config/supabase_config.dart'; // Add this import
+//import '../config/supabase_config.dart'; // Add this import
 
 class StudentService {
-  // ✅ Use SupabaseConfig.client instead of Supabase.instance.client
+  // Use SupabaseConfig.client instead of Supabase.instance.client
   SupabaseClient get _supabase => Supabase.instance.client;
 
   /// Get all students

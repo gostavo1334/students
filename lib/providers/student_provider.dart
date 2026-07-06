@@ -1,66 +1,97 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../models/student.dart';
-//import '../services/student_service.dart';
-import 'package:student_dash/services/student_service.dart';
+import '../config/supabase_config.dart';
 
-class StudentProvider extends ChangeNotifier {
-  final StudentService _studentService = StudentService();
-
+class StudentProvider with ChangeNotifier {
   List<Student> _students = [];
+  bool _isLoading = false;
 
   List<Student> get students => _students;
-
-  bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  String? _error;
-  String? get error => _error;
-
-  /// Load all students
+  // Fetch students from Supabase
   Future<void> fetchStudents() async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      _students = await _studentService.getStudents();
-      _error = null;
-    } catch (e) {
-      _error = e.toString();
-    }
+      final supabase = SupabaseConfig.client;
+      final response = await supabase
+          .from('students')
+          .select()
+          .order('id', ascending: true);
 
-    _isLoading = false;
-    notifyListeners();
+      _students = response.map((json) => Student.fromJson(json)).toList();
+      debugPrint('Fetched students: $_students');
+    } catch (e) {
+      debugPrint('Error fetching students: $e');
+      _students = [];
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
-  /// Add student
+  // Add a new student
+  // Inside StudentProvider
   Future<void> addStudent(Student student) async {
+    _isLoading = true;
+    notifyListeners();
+
     try {
-      await _studentService.addStudent(student);
+      final supabase = SupabaseConfig.client;
+      await supabase.from('students').insert(student.toJson());
+
+      // Refresh the list to include the new student
       await fetchStudents();
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Error adding student: $e');
+      rethrow;
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  /// Update student
+  // Update an existing student
   Future<void> updateStudent(Student student) async {
+    _isLoading = true;
+    notifyListeners();
+
     try {
-      await _studentService.updateStudent(student);
+      final supabase = SupabaseConfig.client;
+      await supabase
+          .from('students')
+          .update(student.toJson())
+          .eq('id', student.id!);
+
+      // Refresh the list after updating
       await fetchStudents();
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Error updating student: $e');
+      rethrow;
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  /// Delete student
+  // Delete a student by ID
   Future<void> deleteStudent(int id) async {
+    _isLoading = true;
+    notifyListeners();
+
     try {
-      await _studentService.deleteStudent(id);
+      final supabase = SupabaseConfig.client;
+      await supabase.from('students').delete().eq('id', id);
+
+      // Refresh the list after deletion
       await fetchStudents();
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Error deleting student: $e');
+      rethrow;
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }

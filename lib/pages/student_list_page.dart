@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-//import '../models/student.dart';
+import '../config/supabase_config.dart';
 import '../widgets/student_list_card.dart';
 import 'add_student_page.dart';
 import 'edit_student_page.dart';
@@ -21,17 +21,6 @@ class _StudentListPageState extends State<StudentListPage> {
     Future.microtask(() {
       Provider.of<StudentProvider>(context, listen: false).fetchStudents();
     });
-  }
-
-  Future<void> deleteStudent(int id) async {
-    await Provider.of<StudentProvider>(
-      context,
-      listen: false,
-    ).deleteStudent(id);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Student deleted successfully")),
-    );
   }
 
   @override
@@ -99,10 +88,6 @@ class _StudentListPageState extends State<StudentListPage> {
                         ],
                       ),
                     );
-
-                    if (result == true) {
-                      await deleteStudent(student.id!);
-                    }
                   },
                 );
               },

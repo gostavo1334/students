@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'config/supabase_config.dart'; // Add this import
 import 'providers/student_provider.dart';
 import 'pages/dashboard_page.dart';
 
-void main() {
+void main() async {
+  // Change to async
   WidgetsFlutterBinding.ensureInitialized();
+  await SupabaseConfig.initialize();
   runApp(
     ChangeNotifierProvider(
       create: (_) => StudentProvider(),
