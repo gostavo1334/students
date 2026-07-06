@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/student.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_textfield.dart';
+import 'package:provider/provider.dart';
+import '../providers/student_provider.dart';
 
 class AddStudentPage extends StatefulWidget {
   const AddStudentPage({super.key});
@@ -40,7 +42,7 @@ class _AddStudentPageState extends State<AddStudentPage> {
     super.dispose();
   }
 
-  void saveStudent() {
+  Future<void> saveStudent() async {
     if (_formKey.currentState!.validate()) {
       final student = Student(
         name: nameController.text.trim(),
@@ -51,15 +53,22 @@ class _AddStudentPageState extends State<AddStudentPage> {
         image: imageController.text.trim(),
       );
 
-      // TODO:
-      // Provider.of<StudentProvider>(context, listen: false)
-      //     .addStudent(student);
+      try {
+        await Provider.of<StudentProvider>(context, listen: false)
+            .addStudent(student);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Student added successfully!")),
-      );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Student added successfully!")),
+        );
 
-      Navigator.pop(context, student);
+        if (mounted) {
+          Navigator.pop(context, student);
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Failed to add student: $e")),
+        );
+      }
     }
   }
 
